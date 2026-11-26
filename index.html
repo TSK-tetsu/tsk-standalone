@@ -723,7 +723,7 @@
   // ---- 新しい版が公開されていたら、自分で読み込み直す ----
   // ホーム画面に置いたアプリは裏で開いたままになりやすく、古い版がいつまでも残る。開いた直後と、10分以上離れて戻ったときに確かめる。
   // 未送信の変更があるとき・入力中は読み込み直さない。同じ版への読み込み直しは1回だけ（繰り返さない）。
-  var VER = '11/27 01:00', hiddenAt = 0, lastCheck = 0;
+  var VER = '11/27 01:25', hiddenAt = 0, lastCheck = 0;
   window.TSK_VER = VER;   // 掲示板の右下に版を出す（いまどの版で動いているかを、その場で確かめられるように）
   function checkUpdate() {
     if (Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
@@ -1482,6 +1482,27 @@ details.done[open]>summary::before{content:"▾"}
 .ag.evt .tag{flex:0 0 auto;background:var(--ink);color:var(--card);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:900}
 .ag.evt .who{flex:0 1 auto;min-width:0;max-width:46%;border-radius:999px;background:var(--well);padding:2px 10px;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+/* ---- Claudeに聞く ---- */
+.askqs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.askqs .chip{min-height:48px;font-size:16px;padding:8px 16px}
+.askqs .chip:disabled,.askin .b:disabled{opacity:.45}
+.asklog{min-height:130px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);border-radius:14px;background:var(--well);padding:12px 14px;margin:0 0 12px}
+.askhint{color:var(--muted);font-size:15px;padding:30px 4px;text-align:center}
+.askq{margin:4px 0 6px;font-size:16px;font-weight:700}
+.askq b{display:block;font-size:12px;color:var(--muted)}
+.aska{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:18px;line-height:1.6}
+.aska:last-child{margin-bottom:2px}
+.aska.err{border-left-color:var(--red);color:var(--red)}
+.aska p{margin:0 0 4px}
+.aska .li{position:relative;padding-left:1.1em}
+.aska .li::before{content:"・";position:absolute;left:0}
+.askwait{color:var(--muted);font-size:15px}
+.askin{display:flex;gap:8px;margin:0 0 4px}
+.askin input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px;background:var(--well);color:var(--ink);min-height:52px;font-family:inherit}
+.askin input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.askin .b{flex:0 0 auto;min-height:52px;white-space:nowrap}
+.askin .b.on{background:var(--red);border-color:var(--red);color:#fff}
+:host(.mode-d) .sheet.wide .aska{font-size:20px}
 .evwho{display:flex;flex-wrap:wrap;gap:8px}
 .evwho .chip{min-height:48px;padding:8px 18px;font-size:17px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -1605,6 +1626,12 @@ details.done[open]>summary::before{content:"▾"}
 .wl-kpi.ok{border-color:#7FD6A6;color:#B5EFD0}
 .wl-open{height:6vh;min-width:calc(2.8vw + 16vh);padding:0 1.4vw;border-radius:1.2vh;border:0;background:#D4AF37;color:#0B1F3A !important;font-size:2.3vh !important;font-weight:700 !important;white-space:nowrap;box-shadow:0 .5vh 0 #A8861D}
 .wl-open:active{transform:translateY(.3vh);box-shadow:0 .2vh 0 #A8861D}
+.wl-ask{flex:0 0 auto;height:6vh;padding:0 1.2vw;border-radius:1.2vh;border:.3vh solid #D4AF37;background:transparent;color:#F1E3A6 !important;font-size:2.3vh !important;font-weight:700 !important;white-space:nowrap}
+.wl-ask:active{background:rgba(212,175,55,.22)}
+.wl-ask[hidden]{display:none}
+.wl-top .wl-ask{margin-right:-.8vw}
+.wl-kpis.tight .wl-kpi{font-size:2vh;padding:.8vh .8vw;gap:.4vw}
+.wl-kpis.tight .wl-kpi b{font-size:3vh}
 .wl-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:1.2vw;padding:1.6vh 1.2vw 0}
 .wl-side{min-height:0;display:flex;flex-direction:column;gap:1.4vh}
 /* 左の列：上に「予定」（書き込んだ予定があるときだけ。納品も日付順で混ぜる。3行ぶん）、その下に「納品の予定」 */
@@ -1729,6 +1756,8 @@ details.done[open]>summary::before{content:"▾"}
 .mat5 .b{min-height:76px;font-size:21px;font-weight:900;padding:0 4px}
 .mtg[data-mid]{cursor:pointer}.mtg.wk{border-left:5px solid #D4AF37}
 .side .towall{margin-top:14px;border:2px dashed var(--line) !important}
+.side .towall.toask{margin-top:8px}
+.side .towall[hidden]{display:none}
 .side button[data-view]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 :host(.mode-d) .side button[data-view].lift{background:var(--card);cursor:grabbing}
 .side-today{display:none}
@@ -1745,6 +1774,7 @@ details.done[open]>summary::before{content:"▾"}
 :host(.mode-d) .side button[aria-current="page"]{background:var(--card);color:var(--ink);box-shadow:inset 5px 0 0 var(--gold),var(--shadow)}
 :host(.mode-d) .side .badge{font-size:15px;min-width:28px;height:28px;line-height:28px;padding:0 7px}
 :host(.mode-d) .side .towall{margin-top:18px}
+:host(.mode-d) .side .towall.toask{margin-top:8px}
 :host(.mode-d) .side button{white-space:nowrap}
 :host(.mode-d) .side{border-right:0}
 :host(.mode-d) .content{min-height:calc(100vh - var(--toph,66px));flex:1;min-width:0}
@@ -2018,6 +2048,7 @@ details.done[open]>summary::before{content:"▾"}
     <div class="wl-brand"><b>TSK</b></div>
     <div class="wl-clock"><span class="d" id="wlDate"></span><span class="t" id="wlTime"></span></div>
     <div class="wl-kpis" id="wlKpis"></div>
+    <button class="wl-ask" id="wlAsk" type="button" hidden>Claudeに聞く</button>
     <button class="wl-open" id="wlOpen" type="button">ボードを開く ›</button>
   </header>
   <div class="wl-cols">
@@ -2051,6 +2082,7 @@ details.done[open]>summary::before{content:"▾"}
       <button data-view="ledger"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>月末台帳</button>
       <button data-view="items"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4M9 13h6"/></svg>品番台帳</button>
       <button class="towall" id="toWall" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>掲示画面</button>
+      <button class="towall toask" id="toAsk" type="button" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Claudeに聞く</button>
       <div class="side-today" id="sideToday" aria-label="今日の日付"></div>
     </aside>
 
@@ -2587,6 +2619,84 @@ function openEvent(x,preDate){
     b.disabled=true;
     try{ await saveEvent(x?x.id:gid("e"),data); snd.ok(); toast(x?"直しました":"予定を書き込みました"); done(); }catch{ toast("保存できませんでした"); b.disabled=false; }
   };
+}
+/* ---------- Claudeに聞く ----------
+   ボードの中身（案件・発注・タスク・予定・掲示中の打ち合わせ）を文字にまとめ、質問と一緒にAIへ送って答えをもらう。
+   送り先は「AIで整理する」と同じ（n8n 経由。合言葉を確かめてからAIが動く）。答えるだけで、ボードの中身は書き換えない */
+function askContext(){
+  const today=todayStr(), W="日月火水木金土", dw=d=>{ const t=new Date(d+"T00:00:00"); return isNaN(t)?String(d||""):`${d}（${W[t.getDay()]}）`; };
+  const L=[`今日: ${dw(today)}`], pjs=wallProjects(), keys=new Set(pjs.map(x=>x.k));
+  L.push("","【納品待ちの案件】（工事番号｜宛先｜仕様｜納品日｜発注の進み）");
+  pjs.forEach(x=>{ const dl=x.L.asap?"ASAP（なるべく早く）":x.isDlv&&x.date?(x.L.dm?`${+x.date.slice(5,7)}月まで`:dw(x.date)):"未定";
+    L.push(`・${x.L.k||"番号なし"}｜${x.L.who||""}｜${x.L.spec||""}｜納品 ${dl}｜発注${x.n}件のうち 入荷済み${x.in}・未発注${x.todo}・遅延${x.late}${x.L.pre?"｜受注前（見積もり段階）":""}`); });
+  if(!pjs.length) L.push("（なし）");
+  const dv=projects.filter(q=>q.deliveredAt&&q.deliveredAt>=addDays(today,-60)).sort((a,b)=>b.deliveredAt.localeCompare(a.deliveredAt)).slice(0,30);
+  if(dv.length){ L.push("","【最近納品した案件（60日以内）】"); dv.forEach(q=>L.push(`・${q.k||"番号なし"}｜${q.client||""}｜${q.spec||""}｜納品済み ${dw(q.deliveredAt)}`)); }
+  const os=orders.filter(o=>keys.has(pjKey(o))).sort((a,b)=>pjKey(a).localeCompare(pjKey(b))||STATUSES.indexOf(a.status)-STATUSES.indexOf(b.status)||(a.due||"9999").localeCompare(b.due||"9999"));
+  L.push("","【発注（納品待ちの案件の分）】（案件｜品名｜仕入先｜状態｜納期）");
+  os.slice(0,320).forEach(o=>{ const P=pjLabel(o); L.push(`・${[P.k,P.who].filter(Boolean).join(" ")||"案件なし"}｜${o.item||"（品名なし）"}${o.qty>1?` ×${o.qty}`:""}｜${o.supplier||"仕入先 未定"}｜${o.status||""}${isLate(o)?"（遅延）":""}｜納期 ${o.due?dw(o.due):"未定"}${o.note?`｜メモ：${String(o.note).slice(0,60)}`:""}`); });
+  if(!os.length) L.push("（なし）"); if(os.length>320) L.push(`（ほか ${os.length-320}件は省略）`);
+  const tk=tasks.filter(t=>!t.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  L.push("","【タスク（まだ終わっていないもの）】（期限｜相手・案件｜やること｜だれのマター）");
+  tk.slice(0,120).forEach(t=>L.push(`・${t.due?dw(t.due):"期限なし"}｜${taskWho(t)||"相手なし"}｜${t.title||""}｜${matterOf(t)?matterOf(t)+"マター":"マター未設定"}${t.note?`｜メモ：${String(t.note).slice(0,80)}`:""}`));
+  if(!tk.length) L.push("（なし）");
+  const ev=evComing(today).slice(0,80);
+  L.push("","【予定（スケジュールに書き込んだもの。今日以降）】（日付｜時間｜内容｜だれの予定）");
+  ev.forEach(x=>L.push(`・${dw(x.date)}${evEnd(x)>x.date?`〜${dw(evEnd(x))}`:""}｜${x.time||"時間なし"}｜${x.title||""}｜${x.who||"指定なし"}`));
+  if(!ev.length) L.push("（なし）");
+  const m=wallMeeting(); if(m&&m.text) L.push("",`【掲示中の打ち合わせ内容】${m.date?dw(m.date)+" ":""}${m.title||""}`,String(m.text).slice(0,5000));
+  return L.join("\n").slice(0,48000);
+}
+function askPrompt(q,hist){ return `あなたはTSK株式会社（レーシングシミュレーターの製造）の社内ボードにいるアシスタントです。下の「ボードの中身」をもとに、社員の質問に日本語で答えてください。
+決まり:
+・結論から短く答える。長くても8行まで。
+・並べるときは行の頭に「・」を付ける。Markdownの記号（# * | など）や表は使わない。
+・日付は「11/30（月）」の形で書く。今日から何日後か、何日過ぎているかが大事なときは添える。
+・ボードの中身にないことは、推測で埋めずに「ボードには載っていません」と答える。
+・あなたはボードを書き換えられない。頼まれたら、できないことを一言で伝える。
+
+=== ボードの中身 ===
+${askContext()}
+
+${hist?`=== ここまでのやりとり ===\n${hist}\n\n`:""}=== 質問 ===
+${q}`; }
+function askHtml(t){ const cl=l=>esc(l); return String(t||"").split(/\r?\n/).map(l=>l.replace(/\*\*|`/g,"").trim()).filter(Boolean).map(l=>/^(・|-|－|\*|•)\s*/.test(l)?`<div class="li">${cl(l.replace(/^(・|-|－|\*|•)\s*/,""))}</div>`:`<p>${cl(l.replace(/^#+\s*/,""))}</p>`).join(""); }
+function openAsk(){
+  if(!sample){ toast("この端末では、Claudeに聞く機能が使えません"); return; }
+  const back=wallOn; if(back) hideWall();
+  const log=[], QS=["今日やることは？","今週の納品は？","遅れているものは？","未発注が残っている案件は？","今週の予定は？"], SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let busy=false, rec=null;
+  openSheet(`<h2>Claudeに聞く</h2><div class="lead">ボードの中身（納品・発注・タスク・予定・打ち合わせ）を見て答えます。答えるだけで、ボードは書き換えません。</div>
+    <div class="askqs">${QS.map(q=>`<button type="button" class="chip" data-aq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <div class="asklog" id="askLog"></div>
+    <div class="askin"><input id="askText" maxlength="200" placeholder="例：モニターがまだ届いていない案件は？" autocomplete="off">${SRc?`<button type="button" class="b b-ghost" data-a="mic" aria-label="声で聞く">🎤 声で</button>`:""}<button type="button" class="b b-gold" data-a="go">聞く</button></div>
+    <div class="btns"><button class="b b-ghost" data-a="close" style="flex:1">閉じる</button></div>`);
+  sheetLock=true; sheet.classList.add("wide"); if(back) sheetBack=()=>showWall();
+  const alive=()=>sheet.querySelector("#askLog");
+  const paint=()=>{ const b=alive(); if(!b) return;
+    b.innerHTML=log.map(x=>`<div class="askq"><b>聞いたこと</b>${esc(x.q)}</div><div class="aska ${x.err?"err":""}">${x.a==null?`<span class="askwait">考えています…（10〜20秒ほどかかります）</span>`:askHtml(x.a)}</div>`).join("")||`<div class="askhint">上の質問を押すか、下に書いて「聞く」を押してください。</div>`;
+    b.scrollTop=b.scrollHeight; };
+  const setDis=v=>sheet.querySelectorAll("[data-aq],[data-a=go],[data-a=mic]").forEach(b=>{ b.disabled=v; });
+  const ask=async q=>{ q=String(q||"").trim().slice(0,200); if(!q||busy||!alive()) return; busy=true; setDis(true);
+    const hist=log.filter(x=>x.a&&!x.err).slice(-3).map(x=>`質問: ${x.q}\n答え: ${x.a}`).join("\n\n"), it={q,a:null}; log.push(it); paint(); const tx=$("#askText"); if(tx) tx.value="";
+    try{ const r=await Promise.race([sample(askPrompt(q,hist)),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),90000))]);
+      it.a=String(r&&r.text||"").trim()||"答えが空でした。もう一度お試しください。"; if(alive()) snd.ok(); }
+    catch(err){ console.error(err); it.err=true; it.a=String(err&&err.message)==="pin"?"合言葉（PIN）が合わないため、使えませんでした。":"答えを受け取れませんでした。通信を確かめて、もう一度お試しください。"; }
+    busy=false; if(alive()){ setDis(false); paint(); } };
+  // 声で聞く：話し終わると、そのまま聞く
+  const mic=()=>{ if(rec){ rec.stop(); return; } const mb=sheet.querySelector("[data-a=mic]"); let said="";
+    rec=new SRc(); rec.lang="ja-JP"; rec.continuous=false; rec.interimResults=true;
+    rec.onresult=ev=>{ let t=""; for(let i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript; said=t; const el=$("#askText"); if(el) el.value=t; };
+    rec.onerror=ev=>{ toast(ev.error==="not-allowed"?"マイクの使用が許可されていません":ev.error==="no-speech"?"声が聞き取れませんでした":"音声入力に失敗しました"); };
+    rec.onend=()=>{ rec=null; if(mb&&mb.isConnected){ mb.classList.remove("on"); mb.textContent="🎤 声で"; } if(said.trim()) ask(said); };
+    try{ rec.start(); if(mb){ mb.classList.add("on"); mb.textContent="● 聞き取り中"; } }catch{ rec=null; toast("音声入力を開始できません"); } };
+  paint();
+  sheet.onkeydown=ev=>{ if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229&&ev.target.id==="askText"){ ev.preventDefault(); ask(ev.target.value); } };
+  sheet.onclick=ev=>{ const c=ev.target.closest("[data-aq]"); if(c){ ask(c.dataset.aq); return; }
+    const b=ev.target.closest("button[data-a]"); if(!b) return;
+    if(b.dataset.a==="go"){ ask($("#askText").value); return; }
+    if(b.dataset.a==="mic"){ mic(); return; }
+    if(b.dataset.a==="close"){ if(rec){ try{ rec.abort(); }catch{} } sheet.onclick=null; sheet.onkeydown=null; closeSheet(); } };
 }
 // 予定を「読む」ための表示：①案件ごとの納品日と残り日数 ②遅れているもの ③これからの予定を日付順に
 function calAgenda(rows,today){
@@ -3493,8 +3603,9 @@ function wlHint(id,moreId,short){
 function wlFit(){
   WL_LISTS.forEach(([id,moreId,side,fix])=>{ const box=$(id), items=[...box.children].filter(e=>!e.classList.contains("wl-empty"));
     if(!box.offsetParent) return;   // たたんである・隠れている欄は測らない
-    if(side){ const n=fix||wlRows; box.style.maxHeight=items.length>n?(items[n-1].getBoundingClientRect().bottom-items[0].getBoundingClientRect().top)+"px":""; }
-    wlHint(id,moreId,!!fix); });
+    if(side){ const n=fix||wlRows; box.style.maxHeight=items.length>n?(items[n-1].getBoundingClientRect().bottom-items[0].getBoundingClientRect().top)+"px":""; } });
+  // 高さを全部決めてから、「下にあと◯件」を数える（上の「予定」の高さが決まる前に数えると、下の「納品の予定」の件数がずれる）
+  WL_LISTS.forEach(([id,moreId,side,fix])=>{ if($(id).offsetParent) wlHint(id,moreId,!!fix); });
 }
 WL_LISTS.forEach(([id,moreId,side,fix])=>{ let tick=0; $(id).addEventListener("scroll",()=>{ if(tick) return; tick=requestAnimationFrame(()=>{ tick=0; wlHint(id,moreId,!!fix); }); },{passive:true}); });
 function wlPage(id){ const b=$(id), end=b.scrollTop+b.clientHeight>=b.scrollHeight-2, R=b.getBoundingClientRect();
@@ -3512,6 +3623,7 @@ function renderWall(){
   const lateN=orders.filter(isLate).length, tkLate=open.filter(t=>t.due&&t.due<today).length, pjLate=pjs.filter(x=>x.isDlv&&x.date&&x.date<today).length;
   // 上の帯：異常があるときだけ赤で出す。なければ「遅れはありません」
   $("#wlKpis").innerHTML=[[pjLate,"納品日を過ぎた案件"],[lateN,"発注の遅れ"],[tkLate,"期限切れのタスク"]].filter(x=>x[0]).map(x=>`<div class="wl-kpi hot">${x[1]} <b>${x[0]}</b></div>`).join("")||`<div class="wl-kpi ok">✓ 遅れはありません</div>`;
+  $("#wlKpis").classList.toggle("tight",$("#wlKpis").children.length>=3); $("#wlAsk").hidden=!sample;
   const rm=d=>{ const g=dayTag(d); return `<span class="rm ${g.c}">${g.t}</span>`; };
   $("#wlPjN").textContent=pjs.length;
   wlSet("#wlPj",pjs.length?pjs.map(x=>{ const dl=x.isDlv&&x.date, bad=dl&&x.date<today;
@@ -3784,6 +3896,7 @@ wall.addEventListener("click",e=>{
   const fd=e.target.closest("[data-fold]"); if(fd){ wlFoldToggle(fd.dataset.fold); return; }   // 見出しを押す：たたむ／開く
   const t=e.target.closest("button"); if(!t) return;
   if(t.id==="wlOpen"){ if(Date.now()-wallSw<400) return; hideWall(); showView("list"); return; }
+  if(t.id==="wlAsk"){ openAsk(); return; }   // Claudeに聞く（閉じると掲示板に戻る）
   if(t.id==="wlPjMore"){ wlPage("#wlPj"); return; }     // 下の行：1画面ぶん送る（いちばん下では上に戻る）
   if(t.id==="wlOrdMore"){ wlPage("#wlOrd"); return; }
   if(t.id==="wlTkMore"){ wlPage("#wlTk"); return; }
@@ -3794,6 +3907,7 @@ wall.addEventListener("click",e=>{
   const k=t.dataset.pj||t.dataset.o; if(k){ hideWall(); showGroup(k); }
 });
 $("#toWall").addEventListener("click",showWall);
+$("#toAsk").addEventListener("click",openAsk);
 listeners.push(()=>{ lastChange=new Date(); renderWall(); });
 ["pointerdown","keydown","wheel","touchstart"].forEach(n=>window.addEventListener(n,()=>{ wallAct=Date.now(); },{passive:true,capture:true}));
 window.addEventListener("resize",()=>{ if(wallOn) renderWall(); });
@@ -3813,7 +3927,7 @@ $("#month").value=todayStr().slice(0,7); $("#m-date").value=todayStr(); onData()
   try{
     if(!window.claude?.use) throw 0;
     const [d,u,dl,sm]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("downloads"),claude.use("sample")]);
-    downloads=dl; sample=sm;
+    downloads=dl; sample=sm; $("#toAsk").hidden=!sample;
     if(u){ const w=await u.can("data.write"); if(w===false){ canWrite=false; $("#ro").style.display="block"; $("#fab").style.display="none"; $("#sideAdd").style.display="none"; } }
     if(d){
       db=d;
@@ -4753,7 +4867,7 @@ return api;
   function screenModels() {
     return '<div class="head first"><div class="appTitle">TSK 仕様書</div><div class="titleRow" style="justify-content:space-between"><h1 class="sub">機種を選ぶ</h1>' + stepHtml(1) + '</div></div>' + boardButton() + savedHtml() + sendHtml('_app') +
       (window.TSK_AI && !store.readOnly ? '<div class="sec">メール・見積書から作る</div><div class="list"><button type="button" class="saved" data-act="fromDoc"><span class="who"><b>PDF・写真・メールの文から下書きを作る</b><span>AIが読み取って、名前・番号・納品日・内容を入れます。作ったあとで直せます</span></span>' + CHEV + '</button></div>' : '') + '<div class="sec">新しく作る（機種を選ぶ）</div><div class="stack models" style="margin-top:12px">' + allModels().map(function (m) { return '<button type="button" class="big" data-act="model" data-id="' + m.id + '"><span>' + esc(m.name) + '</span>' + CHEV + '</button>'; }).join('') + '<button type="button" class="big work" data-act="workNew"><span>工事・修理<small>納入済みの機械の交換・修理</small></span>' + CHEV + '</button>' + '</div>' +
-      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/27 01:00<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
+      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/27 01:25<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
   }
   // 納品済みかどうかは、ボードの案件が持っている（仕様書側はそれを読むだけ）。空＝まだ。
   function dlvRO() { return store.readOnly || !board || (board.canWrite && !board.canWrite()); }   // 閲覧のみの人には、納品済みの操作を出さない
