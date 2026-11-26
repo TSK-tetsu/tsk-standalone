@@ -643,10 +643,11 @@
     }
     if (col === 'specs') { var nm = '仕様書「' + ((nw || old || {}).name || '名前なし') + '」'; return !nw ? nm + ' を削除' : who + nm + (old ? ' を変更' : ' を作成'); }
     if (col === 'tasks') { var tt = 'タスク「' + ((nw || old || {}).title || '') + '」' + ((nw || old || {}).who ? '（' + (nw || old).who + '）' : ''); if (!nw) return old ? tt + ' を削除' : null; if (!old) return who + tt + ' を追加'; if (!old.done && nw.done) return who + tt + ' を完了'; if (old.done && !nw.done) return who + tt + ' を未完了に戻す'; return null; }
+    if (col === 'events') { var et = '予定「' + ((nw || old || {}).title || '') + '」'; if (!nw) return old ? et + ' を削除' : null; return who + et + (old ? ' を変更' : ' を追加'); }
     if (col === 'projects' && nw && old && (old.deliveredAt || '') !== (nw.deliveredAt || '')) return who + '「' + (nw.client || '案件') + '」 ' + (nw.deliveredAt ? '納品済み（' + nw.deliveredAt.slice(5).replace('-', '/') + '）' : '納品済みを取り消し');
     return null;
   }
-  function nameOf(path, d) { d = d || {}; var col = path.split('/')[0]; return col === 'orders' ? '「' + (d.item || '発注') + '」' : col === 'specs' ? '仕様書「' + (d.name || '名前なし') + '」' : col === 'projects' ? '案件「' + (d.client || '') + '」' : col === 'tasks' ? 'タスク「' + (d.title || '') + '」' : 'マスター'; }
+  function nameOf(path, d) { d = d || {}; var col = path.split('/')[0]; return col === 'orders' ? '「' + (d.item || '発注') + '」' : col === 'specs' ? '仕様書「' + (d.name || '名前なし') + '」' : col === 'projects' ? '案件「' + (d.client || '') + '」' : col === 'tasks' ? 'タスク「' + (d.title || '') + '」' : col === 'events' ? '予定「' + (d.title || '') + '」' : 'マスター'; }
   function notify(lines) {
     if (!lines.length) return;
     noteList = lines.concat(noteList).slice(0, 30);
@@ -722,7 +723,7 @@
   // ---- 新しい版が公開されていたら、自分で読み込み直す ----
   // ホーム画面に置いたアプリは裏で開いたままになりやすく、古い版がいつまでも残る。開いた直後と、10分以上離れて戻ったときに確かめる。
   // 未送信の変更があるとき・入力中は読み込み直さない。同じ版への読み込み直しは1回だけ（繰り返さない）。
-  var VER = '11/19 23:05', hiddenAt = 0, lastCheck = 0;
+  var VER = '11/26 23:50', hiddenAt = 0, lastCheck = 0;
   function checkUpdate() {
     if (Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
     fetch('./index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -1470,6 +1471,18 @@ details.done[open]>summary::before{content:"▾"}
 .card.late{background:var(--red-bg)}.card.late::before{background:var(--red)}
 .pill{background:var(--st0)}.pill.s1{background:var(--st1)}.pill.s2{background:var(--st2)}.pill.s3{background:var(--st3)}.pill.s4{background:var(--st4)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 2px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+/* ---- 予定（スケジュールに書き込んだもの）：白地に枠の札。納品（金）・発注（状態の色）と見分ける ---- */
+.caladd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 2px 16px}
+.caladd span{font-size:13px;font-weight:700;color:var(--muted)}
+.dcell .dch.ev{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-all}
+.dcell .dch.ev.more{display:block;box-shadow:none;background:transparent;color:var(--muted);padding-top:0;padding-bottom:0}
+.legend i.evdot{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ag.evt{border:2px solid var(--ink)}
+.ag.evt .tag{flex:0 0 auto;background:var(--ink);color:var(--card);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:900}
+.ag.evt .who{flex:0 0 auto;border-radius:999px;background:var(--well);padding:2px 10px;font-size:13px;font-weight:900}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.evwho{display:flex;flex-wrap:wrap;gap:8px}
+.evwho .chip{min-height:48px;padding:8px 18px;font-size:17px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 /* ---- 仕様書アプリとの連携で足したもの ---- */
 .tospec{border:1px solid var(--gold);background:transparent;color:var(--gold-soft);border-radius:10px;min-height:36px;padding:4px 12px 4px 8px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
@@ -1593,6 +1606,24 @@ details.done[open]>summary::before{content:"▾"}
 .wl-open:active{transform:translateY(.3vh);box-shadow:0 .2vh 0 #A8861D}
 .wl-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:1.2vw;padding:1.6vh 1.2vw 0}
 .wl-side{min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+/* 左の列：上に「予定」（書き込んだ予定があるときだけ。2行ぶん）、その下に「納品の予定」 */
+.wl-left{min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.wl-left .wl-main{flex:1 1 0}
+.wl-col.wl-ev{flex:0 0 auto;flex-direction:row;align-items:stretch;gap:1vw;padding:.9vh 1.1vw}
+.wl-evside{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:.2vh;min-width:7.6vw;padding-right:.9vw;border-right:1px solid var(--line)}
+.wl-evlab{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:.3vh .6vw;border:0;background:transparent;padding:.4vh .2vw;text-align:left;border-radius:1vh;cursor:pointer}
+.wl-evlab:active{background:var(--well)}
+.wl-evlab b{font-size:2.7vh;font-weight:700}
+.wl-evlab .n{background:var(--well);border-radius:999px;padding:0 1vw;font-size:2.2vh;font-weight:700}
+.wl-evlab small{grid-column:1 / -1;font-size:1.7vh;font-weight:700;color:var(--muted);white-space:nowrap}
+.wl-ev .wl-more{margin-top:0;min-height:3.4vh;padding:.3vh .2vw;font-size:1.7vh !important}
+.wl-ev .wl-list{flex:1 1 0;min-width:0}
+.wl-ev .wl-list.more{-webkit-mask-image:none;mask-image:none}
+.wl-row.ev{grid-template-columns:8.8vw 5.6vw minmax(0,1fr) auto;column-gap:.8vw;min-height:5.4vh;padding:.5vh .4vw}
+.wl-row.ev .dt{font-size:2.7vh}
+.wl-row.ev .dt i{font-size:1.75vh;margin-left:.25vw}
+.wl-row.ev .tx b{font-size:2.6vh}
+.wl-row.ev .who{font-size:2vh;font-weight:700;background:var(--well);border-radius:999px;padding:.2vh .9vw;white-space:nowrap}
 .wl-col{min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:1.4vh 1.1vw 1.2vh}
 .wl-col[hidden]{display:none}
 .wl-side .wl-col{flex:0 0 auto}
@@ -1656,7 +1687,7 @@ details.done[open]>summary::before{content:"▾"}
 .wl-mtttl span{font-size:2.3vh;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wl-mtbody .h{break-after:avoid}.wl-mtbody .li,.wl-mtbody .ar{break-inside:avoid}
 .wall.mtmax .wl-cols{grid-template-columns:minmax(0,1fr)}
-.wall.mtmax .wl-main,.wall.mtmax #wlOrdBox,.wall.mtmax #wlTkBox{display:none}
+.wall.mtmax .wl-left,.wall.mtmax #wlOrdBox,.wall.mtmax #wlTkBox{display:none}
 .wall.mtmax .wl-mtttl b{font-size:4.4vh}
 .wall.mtmax .wl-mtttl span{font-size:2.8vh}
 .wall.mtmax .wl-mtbody{font-size:2.9vh}
@@ -1986,7 +2017,10 @@ details.done[open]>summary::before{content:"▾"}
     <button class="wl-open" id="wlOpen" type="button">ボードを開く ›</button>
   </header>
   <div class="wl-cols">
-    <div class="wl-col wl-main"><div class="wl-h">納品の予定<span class="n" id="wlPjN">0</span><small>納品日の近い順</small></div><div class="wl-list" id="wlPj"></div><button class="wl-more" id="wlPjMore" type="button" hidden></button></div>
+    <div class="wl-left">
+      <div class="wl-col wl-ev" id="wlEvBox" hidden><div class="wl-evside"><button class="wl-evlab" id="wlEvCal" type="button"><b>予定</b><span class="n" id="wlEvN">0</span><small>カレンダー ›</small></button><button class="wl-more" id="wlEvMore" type="button" hidden></button></div><div class="wl-list" id="wlEv"></div></div>
+      <div class="wl-col wl-main"><div class="wl-h">納品の予定<span class="n" id="wlPjN">0</span><small>納品日の近い順</small></div><div class="wl-list" id="wlPj"></div><button class="wl-more" id="wlPjMore" type="button" hidden></button></div>
+    </div>
     <div class="wl-side">
       <div class="wl-col" id="wlOrdBox" hidden><div class="wl-h tap" data-fold="ord" role="button" tabindex="0">発注の遅れ・もうすぐ納期<span class="n" id="wlOrdN">0</span><small class="fd"></small></div><div class="wl-list" id="wlOrd"></div><button class="wl-more" id="wlOrdMore" type="button" hidden></button></div>
       <div class="wl-col" id="wlTkBox" hidden><div class="wl-h tap" data-fold="tk" role="button" tabindex="0">タスク<span class="n" id="wlTkN">0</span><small class="fd"></small></div><div class="wl-list" id="wlTk"></div><button class="wl-more" id="wlTkMore" type="button" hidden></button></div>
@@ -2114,7 +2148,7 @@ const STATUSES=["未発注","発注予定日決定","発注済","納期確認済
 const SCOL=["#7C8798","#7A4FD0","#C97A12","#2F6FD0","#2E9E68","#1C3A6B"];
 const $=s=>root.querySelector(s);
 const todayStr=()=>new Date().toLocaleDateString("sv-SE");
-let orders=[], allOrders=[], projects=[], tasks=[], meetings=[], stockItems=[];
+let orders=[], allOrders=[], projects=[], tasks=[], meetings=[], stockItems=[], events=[];
 let ordersReady=false, projectsReady=false; const waiting=[]; const listeners=[];
 function setOrders(list){ allOrders=list; orders=list.filter(o=>!o.hidden&&!o.own); stockItems=list.filter(o=>o.own&&!o.hidden); }   // hidden = 仕様書から来た発注をボードで外したもの（再作成させないための印）
 let sample=null, showDone=false;
@@ -2507,6 +2541,45 @@ $("#pjlist").addEventListener("click",e=>{
 // 行＝案件（納期の近い順）、列＝日付。金の「納」＝お客様への納品日、数字の印＝その日に入る予定の発注の件数。
 // 印の色は、その日の発注のうちいちばん進んでいない状態の色。納期を過ぎて未入荷なら赤。今日から納品日までを薄い金で塗る。
 function addDays(d,n){ const t=new Date(d+"T00:00:00"); t.setDate(t.getDate()+n); return t.toLocaleDateString("sv-SE"); }
+/* ---------- 予定（スケジュールに書き込んだもの） ----------
+   日付（date）と内容（title）は必ず。終わりの日（end）・時間（time "HH:MM"）・だれの予定（who）は入れなくてもよい。
+   何日か続く予定は、その間の日すべてに出す。スケジュール・右の欄・掲示板・今週のまとめに出る */
+const evEnd=x=>x.end&&x.end>x.date?x.end:x.date;
+const evLabel=x=>`${x.time?String(x.time).replace(/^0/,"")+" ":""}${x.title||""}`;   // 「9:30 来客」
+// from 以降にかかる予定を、近い順に（始まっている予定は from の日の分として並べる）。to を渡すと、その日までに始まるものだけ
+function evComing(from,to){ const d0=x=>x.date<from?from:x.date;
+  return events.filter(x=>x.date&&evEnd(x)>=from&&(!to||x.date<=to)).sort((a,b)=>d0(a).localeCompare(d0(b))||(a.time||"99").localeCompare(b.time||"99")||String(a.createdAt||"").localeCompare(String(b.createdAt||""))); }
+const evItem=x=>`<button type="button" class="ag evt" data-eid="${esc(x.id)}"><span class="tag">予定</span><span class="tx"><b>${esc(evLabel(x))}</b>${evEnd(x)>x.date?`<small>${fmtDW(x.date)}〜${fmtDW(evEnd(x))}</small>`:""}</span>${x.who?`<span class="who">${esc(x.who)}</span>`:""}</button>`;
+// 書き込む・直す。掲示板から開いたときは、閉じたら掲示板に戻る
+function openEvent(x,preDate){
+  if(!canWrite){ toast("閲覧のみの権限です"); return; }
+  const back=wallOn; if(back) hideWall();
+  let who=x?x.who||"":"";
+  openSheet(`<h2>${x?"予定を直す":"予定を書き込む"}</h2><div class="lead">スケジュールと掲示板に出ます。</div>
+    <div class="f"><label for="evTitle">内容</label><input id="evTitle" maxlength="60" value="${esc(x?x.title||"":"")}" placeholder="例：来客（SPK 川井様）、出張、休み" autocomplete="off"></div>
+    <div class="f2"><div class="f"><label for="evDate">日付</label><input id="evDate" type="date" value="${esc(x?x.date:(preDate||todayStr()))}"></div>
+      <div class="f"><label for="evTime">時間（なくてもよい）</label><input id="evTime" type="time" value="${esc(x?x.time||"":"")}"></div></div>
+    <div class="f"><label for="evEnd">終わりの日（何日か続くときだけ）</label><input id="evEnd" type="date" value="${esc(x&&x.end&&x.end>x.date?x.end:"")}"></div>
+    <div class="f"><label>だれの予定（なくてもよい）</label><div class="evwho">${MATTERS.map(m=>`<button type="button" class="chip" data-ew="${m}" aria-pressed="${who===m}">${m}</button>`).join("")}</div></div>
+    <div class="btns">${x?`<button class="b b-ghost" data-e="del">削除</button>`:`<button class="b b-ghost" data-e="cancel">やめる</button>`}<button class="b b-gold" data-e="save" style="flex:1">${x?"保存する":"書き込む"}</button></div>`);
+  if(back) sheetBack=()=>showWall();
+  if(!x) setTimeout(()=>{ const el=$("#evTitle"); if(el) el.focus(); },80);
+  sheet.onkeydown=ev=>{ if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229&&ev.target.tagName==="INPUT"){ ev.preventDefault(); const sb=sheet.querySelector("[data-e=save]"); if(sb) sb.click(); } };
+  sheet.onclick=async ev=>{
+    const w=ev.target.closest("[data-ew]"); if(w){ who=who===w.dataset.ew?"":w.dataset.ew; sheet.querySelectorAll("[data-ew]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.ew===who))); snd.tap(); return; }   // もう一度押すと外れる
+    const b=ev.target.closest("button[data-e]"); if(!b) return;
+    const done=()=>{ sheet.onclick=null; sheet.onkeydown=null; closeSheet(); };
+    if(b.dataset.e==="cancel"){ done(); return; }
+    if(b.dataset.e==="del"){ if(!confirm("この予定を削除しますか？")) return; b.disabled=true; try{ await deleteEvent(x.id); toast("削除しました"); done(); }catch{ toast("削除できませんでした"); b.disabled=false; } return; }
+    const title=$("#evTitle").value.trim(), date=$("#evDate").value, end=$("#evEnd").value, time=$("#evTime").value;
+    if(!title){ toast("内容を入れてください"); $("#evTitle").focus(); return; }
+    if(!date){ toast("日付を入れてください"); $("#evDate").focus(); return; }
+    if(end&&end<date){ toast("終わりの日は、日付より後の日にしてください"); $("#evEnd").focus(); return; }
+    const now=new Date().toISOString(), data={...(x?strip(x):{createdAt:now}),title,date,end:end&&end>date?end:"",time,who,updatedAt:now};
+    b.disabled=true;
+    try{ await saveEvent(x?x.id:gid("e"),data); snd.ok(); toast(x?"直しました":"予定を書き込みました"); done(); }catch{ toast("保存できませんでした"); b.disabled=false; }
+  };
+}
 // 予定を「読む」ための表示：①案件ごとの納品日と残り日数 ②遅れているもの ③これからの予定を日付順に
 function calAgenda(rows,today){
   const ev=[], pj=[]; let nodue=0;
@@ -2515,9 +2588,10 @@ function calAgenda(rows,today){
     pj.push({key,who:L.who,delivery:L.delivery||"",open:open.length,late:g.filter(isLate).length});
     if(L.delivery) ev.push({d:L.delivery,t:0,key,who:L.who});
     open.forEach(o=>{ if(o.due) ev.push({d:o.due,t:1,key,who:L.who,o}); }); });
+  evComing(today).forEach(x=>ev.push({d:x.date<today?today:x.date,t:.5,x}));   // 書き込んだ予定（納品の次、発注の前に並べる）
   const day=d=>Math.round((new Date(d+"T00:00:00")-new Date(today+"T00:00:00"))/86400000);
   const rel=d=>{ const n=day(d); return n===0?"今日":n===1?"明日":n>0?`あと${n}日`:`${-n}日前`; };
-  const item=e=>e.t===0?`<button type="button" class="ag dl" data-ckey="${esc(e.key)}"><span class="tag">納品</span><b>${esc(e.who)}</b></button>`
+  const item=e=>e.t===.5?evItem(e.x):e.t===0?`<button type="button" class="ag dl" data-ckey="${esc(e.key)}"><span class="tag">納品</span><b>${esc(e.who)}</b></button>`
     :`<button type="button" class="ag" data-oid="${e.o.id}"><i style="background:${SCOL[Math.max(0,STATUSES.indexOf(e.o.status))]}"></i><span class="tx"><b>${esc(e.o.item)} ×${e.o.qty||1}</b><small>${esc(e.o.supplier||"仕入先 未定")}　${esc(e.who)}</small></span><span class="pill s${Math.max(0,STATUSES.indexOf(e.o.status))}">${esc(e.o.status)}</span></button>`;
   const head=`<div class="cdlist">${pj.map(x=>`<button type="button" class="cd" data-ckey="${esc(x.key)}">${dlvHtml(x.delivery)}<b>${esc(x.who)}</b><small>${x.late?`<em>遅延 ${x.late}</em>　`:""}未入荷 ${x.open}</small></button>`).join("")}</div>`;
   const late=ev.filter(e=>e.d<today).sort((a,b)=>a.d.localeCompare(b.d)), next=ev.filter(e=>e.d>=today).sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t);
@@ -2526,17 +2600,19 @@ function calAgenda(rows,today){
   next.forEach(e=>{ const w=wk(e.d); if(w!==lastW){ lastW=w; out+=`<div class="agw">${w===0?"今週":w===1?"来週":`${fmtD(addDays(mon.toLocaleDateString("sv-SE"),w*7))} の週`}</div>`; }
     if(e.d!==lastD){ lastD=e.d; out+=`<div class="agd ${day(e.d)===0?"now":""}"><b>${fmtDW(e.d)}</b><span>${rel(e.d)}</span></div>`; } out+=item(e); });
   return head+(late.length?`<div class="agw red">過ぎているもの ${late.length}件</div>${late.map(e=>`<div class="agd red"><b>${fmtDW(e.d)}</b><span>${rel(e.d)}</span></div>${item(e)}`).join("")}`:"")
-    +(next.length?out:`<div class="empty" style="margin-top:12px"><b>これからの予定はまだありません</b>発注に納期を入れると、ここに日付順で並びます。</div>`)
+    +(next.length?out:`<div class="empty" style="margin-top:12px"><b>これからの予定はまだありません</b>予定を書き込むか、発注に納期を入れると、ここに日付順で並びます。</div>`)
     +(nodue?`<p class="hint" style="margin:12px 2px">納期が未定の発注が ${nodue}件あります。一覧で納期を入れると、ここに並びます。</p>`:"");
 }
 // 月のカレンダー：1日＝1マス。金の札＝お客様への納品、色の札＝その日に入る予定の発注（色はいちばん進んでいない状態、過ぎていれば赤）。
 let calDays=new Map();
 function calMonths(rows,today){
-  calDays=new Map(); const at=d=>{ if(!calDays.has(d)) calDays.set(d,{dl:[],due:[],plan:[]}); return calDays.get(d); }; let lastDate=today, nodue=0;
+  calDays=new Map(); const at=d=>{ if(!calDays.has(d)) calDays.set(d,{dl:[],due:[],plan:[],ev:[]}); return calDays.get(d); }; let lastDate=today, nodue=0;
   rows.forEach(([key,{p,g}])=>{ const L=p?{k:p.k||"",who:p.client||"（宛先未入力）",delivery:p.delivery||""}:pjLabel(g[0]||{projectId:key});
     const dv=dlvAt(key); if(dv){ at(dv).dl.push({key,who:L.who,k:L.k||"",done:true}); return; }
     if(L.delivery){ at(L.delivery).dl.push({key,who:L.who,k:L.k||""}); if(L.delivery>lastDate) lastDate=L.delivery; }
     g.forEach(o=>{ if(STATUSES.indexOf(o.status)>=ARR) return; if(o.status===STATUSES[PLAN]&&o.planDate){ at(o.planDate).plan.push({o,key,who:L.who,k:L.k||""}); if(o.planDate>lastDate) lastDate=o.planDate; } if(!o.due){ nodue++; return; } at(o.due).due.push({o,key,who:L.who,k:L.k||""}); if(o.due>lastDate) lastDate=o.due; }); });
+  events.slice().sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")).forEach(x=>{ if(!x.date) return; const end=evEnd(x); if(end<today.slice(0,7)+"-01") return;   // 書き込んだ予定：続く日すべてに出す
+    for(let d=x.date,n=0; d<=end&&n<92; d=addDays(d,1),n++) at(d).ev.push(x); if(end>lastDate) lastDate=end; });
   const first=new Date(today.slice(0,7)+"-01T00:00:00"), months=[]; let m=new Date(first), capM=new Date(first); capM.setMonth(capM.getMonth()+3);
   const endM=new Date(lastDate.slice(0,7)+"-01T00:00:00"), minEnd=new Date(first); minEnd.setMonth(minEnd.getMonth()+1);
   const stop=endM>capM?capM:(endM<minEnd?minEnd:endM);
@@ -2545,20 +2621,23 @@ function calMonths(rows,today){
   const cell=d=>{ const s=iso(d), e=calDays.get(s), w=d.getDay(); let chips="";
     if(e){ const byK=list=>{ const m=new Map(); list.forEach(x=>{ if(!m.has(x.key)) m.set(x.key,[]); m.get(x.key).push(x); }); return [...m.values()]; };
       chips+=e.dl.slice(0,3).map(x=>`<span class="dch dl ${x.done?"done":""}">${x.done?"済":"納"}${k3(x.k)?`<b>${k3(x.k)}</b>`:`<i class="sp">品</i>`}<i class="pc"> ${esc(x.who.replace(/^[（(][^）)]*[）)]/,"").slice(0,5))}</i></span>`).join("");
+      chips+=e.ev.slice(0,3).map(x=>`<span class="dch ev">${x.time?`<i class="pc"><b>${esc(String(x.time).replace(/^0/,""))}</b> </i>`:""}${esc(x.title||"")}${x.who?`<i class="pc">（${esc(x.who)}）</i>`:""}</span>`).join("")+(e.ev.length>3?`<span class="dch ev more">ほか ${e.ev.length-3}件</span>`:"");
       byK(e.plan).forEach(l=>{ chips+=`<span class="dch" style="background:${SCOL[PLAN]}">${k3(l[0].k)?`<b>${k3(l[0].k)}</b> `:""}<i class="pc">発注予定 </i><i class="sp">発</i>${l.length}件</span>`; });
       byK(e.due).forEach(l=>{ const late=s<today, si=Math.min(...l.map(x=>Math.max(0,STATUSES.indexOf(x.o.status)))); chips+=`<span class="dch ${late?"late":""}" style="${late?"":`background:${SCOL[si]}`}">${k3(l[0].k)?`<b>${k3(l[0].k)}</b> `:""}<i class="pc">${late?"遅延":"入荷"} </i>${l.length}件</span>`; }); }
-    return `<button type="button" class="dcell ${w===0||w===6?"we":""} ${s===today?"today":""} ${s<today?"past":""} ${e?"has":""}" data-day="${s}" ${e?"":"tabindex=-1"} aria-label="${fmtDW(s)}${e?` 予定あり`:""}"><span class="dn">${d.getDate()}</span>${chips}</button>`; };
+    return `<button type="button" class="dcell ${w===0||w===6?"we":""} ${s===today?"today":""} ${s<today?"past":""} ${e?"has":""}" data-day="${s}" ${e||canWrite?"":"tabindex=-1"} aria-label="${fmtDW(s)}${e?` 予定あり`:""}"><span class="dn">${d.getDate()}</span>${chips}</button>`; };
   const html=months.map(m0=>{ const y=m0.getFullYear(), mo=m0.getMonth(); const start=new Date(m0); start.setDate(1-((start.getDay()+6)%7)); let weeks="";
     for(let w=0;w<6;w++){ let row="", any=false; for(let i=0;i<7;i++){ const d=new Date(start); d.setDate(start.getDate()+w*7+i); if(d.getMonth()===mo){ any=true; row+=cell(d); } else row+=`<span class="dcell out"></span>`; } if(any) weeks+=`<div class="wk">${row}</div>`; }
     return `<section class="mcal"><h3>${y}年${mo+1}月</h3><div class="wk hd">${"月火水木金土日".split("").map(c=>`<span>${c}</span>`).join("")}</div>${weeks}</section>`; }).join("");
-  return `<div class="legend"><span><i style="background:var(--gold)"></i>納＝納品日</span><span><i class="dlvdot"></i>済＝納品済み</span>${STATUSES.slice(0,ARR).map((s,i)=>`<span><i style="background:${SCOL[i]}"></i>${s}</span>`).join("")}<span><i style="background:var(--red)"></i>遅延</span><span>日付を押すと中身が出ます</span></div>${html}${nodue?`<p class="hint" style="margin:0 2px 8px">納期が未定の発注が ${nodue}件あります。一覧で納期を入れると、カレンダーに出ます。</p>`:""}`;
+  return `<div class="legend"><span><i style="background:var(--gold)"></i>納＝納品日</span><span><i class="dlvdot"></i>済＝納品済み</span>${STATUSES.slice(0,ARR).map((s,i)=>`<span><i style="background:${SCOL[i]}"></i>${s}</span>`).join("")}<span><i style="background:var(--red)"></i>遅延</span><span><i class="evdot"></i>書き込んだ予定</span><span>日付を押すと中身が出ます</span></div>${html}${nodue?`<p class="hint" style="margin:0 2px 8px">納期が未定の発注が ${nodue}件あります。一覧で納期を入れると、カレンダーに出ます。</p>`:""}`;
 }
 function renderCal(){
   const el=$("#cal"), today=todayStr();
   const keys=new Map(); projects.forEach(p=>keys.set(p.id,{p,g:[]}));
   orders.forEach(o=>{ const k=pjKey(o); if(!keys.has(k)) keys.set(k,{p:null,g:[]}); keys.get(k).g.push(o); });
   const rows=[...keys.entries()].sort((a,b)=>pjCompare(a[0],a[1].g[0]||{projectId:a[0]},b[0],b[1].g[0]||{projectId:b[0]}));
-  if(!rows.length){ el.innerHTML=`<div class="empty"><b>まだ予定がありません</b>仕様書に納品日を入れるか、発注に納期予定を入れると、ここに並びます。</div>`; return; }
+  // いちばん上：予定を書き込む（日付のマスを押しても書き込める）
+  const top=canWrite?`<div class="caladd"><button type="button" class="b b-gold" data-evadd="1">＋ 予定を書き込む</button><span>来客・出張・休みなどを書いておけます。日付のマスを押しても書き込めます。</span></div>`:"";
+  if(!rows.length){ el.innerHTML=top+calMonths(rows,today)+(events.length?`<details class="calmore"><summary>日付順のリストで見る</summary>${calAgenda(rows,today)}</details>`:`<p class="hint" style="margin:0 2px">仕様書に納品日を入れるか、発注に納期予定を入れると、案件の予定もここに並びます。</p>`); return; }
   let last=addDays(today,35);
   rows.forEach(([k,v])=>{ if(v.p&&v.p.delivery&&v.p.delivery>last) last=v.p.delivery; v.g.forEach(o=>{ if(o.due&&o.due>last&&STATUSES.indexOf(o.status)<ARR) last=o.due; }); });
   const start=addDays(today,-3), cap=addDays(today,90); if(last>cap) last=cap; last=addDays(last,2);
@@ -2578,12 +2657,17 @@ function renderCal(){
     }).join("");
     return `<tr><td class="lab" data-key="${esc(key)}">${L.k?`<span class="k">${esc(L.k)}</span>`:""}<b>${esc(L.who)}</b><small>${L.delivery?`納品 ${fmtDW(L.delivery)}`:"納品日 未定"}${noDue?`　納期未定 ${noDue}`:""}</small>${lateBefore?`<small class="late">これより前に遅延 ${lateBefore}件</small>`:""}</td>${cells}</tr>`;
   }).join("");
-  el.innerHTML=calMonths(rows,today)+`<details class="calmore"><summary>日付順のリストで見る</summary>${calAgenda(rows,today)}</details><details class="calgrid"><summary>案件ごとの表で見る</summary><div class="legend"><span><i style="background:var(--gold)"></i>納＝納品日</span>${STATUSES.map((s,i)=>`<span><i style="background:${SCOL[i]}"></i>${s}</span>`).join("")}<span><i style="background:var(--red)"></i>遅延</span><span>数字＝その日に入る発注の件数</span></div><div class="calwrap"><table class="cal">${head}<tbody>${body}</tbody></table></div><p class="hint" style="margin-top:10px">横にスクロールできます。数字を押すと、その日の発注が開きます。案件名を押すと一覧へ移ります。</p></details>`;
+  el.innerHTML=top+calMonths(rows,today)+`<details class="calmore"><summary>日付順のリストで見る</summary>${calAgenda(rows,today)}</details><details class="calgrid"><summary>案件ごとの表で見る</summary><div class="legend"><span><i style="background:var(--gold)"></i>納＝納品日</span>${STATUSES.map((s,i)=>`<span><i style="background:${SCOL[i]}"></i>${s}</span>`).join("")}<span><i style="background:var(--red)"></i>遅延</span><span>数字＝その日に入る発注の件数</span></div><div class="calwrap"><table class="cal">${head}<tbody>${body}</tbody></table></div><p class="hint" style="margin-top:10px">横にスクロールできます。数字を押すと、その日の発注が開きます。案件名を押すと一覧へ移ります。</p></details>`;
 }
 $("#cal").addEventListener("click",e=>{
-  const dc=e.target.closest(".dcell[data-day]"); if(dc){ const ev=calDays.get(dc.dataset.day); if(!ev) return;
-    openSheet(`<h2>${fmtDW(dc.dataset.day)}</h2><div class="lead">${ev.dl.length?`納品 ${ev.dl.length}件　`:""}${ev.plan.length?`発注予定 ${ev.plan.length}件　`:""}${ev.due.length?`入荷予定 ${ev.due.length}件`:""}</div><div class="callist">${ev.dl.map(x=>`<button type="button" class="ag dl ${x.done?"done":""}" data-ckey="${esc(x.key)}"><span class="tag">${x.done?"納品済み":"納品"}</span><b>${x.k?esc(x.k)+"　":""}${esc(x.who)}</b></button>`).join("")}${ev.plan.concat(ev.due).map(x=>{ const si=Math.max(0,STATUSES.indexOf(x.o.status)); return `<button type="button" class="ag" data-oid="${x.o.id}"><i style="background:${SCOL[si]}"></i><span class="tx"><b>${esc(x.o.item)} ×${x.o.qty||1}</b><small>${x.k?esc(x.k)+"　":""}${esc(x.o.supplier||"仕入先 未定")}　${esc(x.who)}</small></span><span class="pill s${si}">${esc(x.o.status)}</span></button>`; }).join("")}</div><div class="btns"><button class="b b-ghost" data-cl="1" style="flex:1">閉じる</button></div>`);
-    sheet.onclick=ev2=>{ const a=ev2.target.closest("[data-oid]"), c=ev2.target.closest("[data-ckey]"); if(a){ const o=orders.find(x=>x.id===a.dataset.oid); sheet.onclick=null; if(o) openDetail(o); return; } if(c){ sheet.onclick=null; closeSheet(); showGroup(c.dataset.ckey); return; } if(ev2.target.closest("[data-cl]")){ sheet.onclick=null; closeSheet(); } };
+  if(e.target.closest("[data-evadd]")){ openEvent(null,todayStr()); return; }
+  const ee=e.target.closest("[data-eid]"); if(ee){ const x=events.find(z=>z.id===ee.dataset.eid); if(x) openEvent(x); return; }
+  const dc=e.target.closest(".dcell[data-day]"); if(dc){ const ev=calDays.get(dc.dataset.day); if(!ev){ if(canWrite) openEvent(null,dc.dataset.day); return; }   // 何もない日：そのまま書き込みへ
+    openSheet(`<h2>${fmtDW(dc.dataset.day)}</h2><div class="lead">${ev.ev.length?`予定 ${ev.ev.length}件　`:""}${ev.dl.length?`納品 ${ev.dl.length}件　`:""}${ev.plan.length?`発注予定 ${ev.plan.length}件　`:""}${ev.due.length?`入荷予定 ${ev.due.length}件`:""}</div><div class="callist">${ev.ev.map(evItem).join("")}${ev.dl.map(x=>`<button type="button" class="ag dl ${x.done?"done":""}" data-ckey="${esc(x.key)}"><span class="tag">${x.done?"納品済み":"納品"}</span><b>${x.k?esc(x.k)+"　":""}${esc(x.who)}</b></button>`).join("")}${ev.plan.concat(ev.due).map(x=>{ const si=Math.max(0,STATUSES.indexOf(x.o.status)); return `<button type="button" class="ag" data-oid="${x.o.id}"><i style="background:${SCOL[si]}"></i><span class="tx"><b>${esc(x.o.item)} ×${x.o.qty||1}</b><small>${x.k?esc(x.k)+"　":""}${esc(x.o.supplier||"仕入先 未定")}　${esc(x.who)}</small></span><span class="pill s${si}">${esc(x.o.status)}</span></button>`; }).join("")}</div><div class="btns"><button class="b b-ghost" data-cl="1" ${canWrite?"":`style="flex:1"`}>閉じる</button>${canWrite?`<button type="button" class="b b-gold" data-evnew="${dc.dataset.day}" style="flex:1">＋ この日に予定を書き込む</button>`:""}</div>`);
+    sheet.onclick=ev2=>{ const pe=ev2.target.closest("[data-eid]"), nw=ev2.target.closest("[data-evnew]");
+      if(pe){ const x=events.find(z=>z.id===pe.dataset.eid); if(x&&canWrite){ sheet.onclick=null; openEvent(x); } return; }
+      if(nw){ sheet.onclick=null; openEvent(null,nw.dataset.evnew); return; }
+      const a=ev2.target.closest("[data-oid]"), c=ev2.target.closest("[data-ckey]"); if(a){ const o=orders.find(x=>x.id===a.dataset.oid); sheet.onclick=null; if(o) openDetail(o); return; } if(c){ sheet.onclick=null; closeSheet(); showGroup(c.dataset.ckey); return; } if(ev2.target.closest("[data-cl]")){ sheet.onclick=null; closeSheet(); } };
     return; }
   const ao=e.target.closest("[data-oid]"); if(ao){ const o=orders.find(x=>x.id===ao.dataset.oid); if(o) openDetail(o); return; }
   const ck=e.target.closest("[data-ckey]"); if(ck){ showGroup(ck.dataset.ckey); return; }
@@ -3247,6 +3331,9 @@ async function deleteTask(id){ if(db) await db.collection("tasks").doc(id).delet
 async function saveSettings(data){ if(db) await db.collection("settings").doc("board").set(data); else { settings=data; onData(); } }
 async function saveItem(id,data){ return saveOrder(id,{...data,own:true}); }   // 会社の品（案件なし）
 async function deleteItem(id){ return deleteOrder(id); }
+// 予定（スケジュールに書き込んだもの）。保存先は events
+async function saveEvent(id,data){ if(db) await db.collection("events").doc(id).set(data); else { const i=events.findIndex(x=>x.id===id); if(i>=0) events[i]={id,...data}; else events.push({id,...data}); onData(); } }
+async function deleteEvent(id){ if(db) await db.collection("events").doc(id).delete(); else { events=events.filter(x=>x.id!==id); onData(); } }
 async function saveMeeting(id,data){ if(db) await db.collection("meetings").doc(id).set(data); else { const i=meetings.findIndex(m=>m.id===id); if(i>=0) meetings[i]={id,...data}; else meetings.push({id,...data}); onData(); } }
 async function saveProject(id,data){ if(db) await db.collection("projects").doc(id).set(data); else { const i=projects.findIndex(p=>p.id===id); if(i>=0) projects[i]={id,...data}; else projects.push({id,...data}); onData(); } }
 function onData(){ renderList(); renderPj(); renderTasks(); if($("#view-items").classList.contains("active")&&!scrim.classList.contains("open")) renderItems(); if($("#view-ledger").classList.contains("active")) renderLedger(); if($("#view-cal").classList.contains("active")) renderCal(); listeners.forEach(f=>{ try{ f(); }catch{} }); }
@@ -3340,10 +3427,12 @@ function renderRail(){
   const dlv=wallProjects().filter(x=>x.isDlv&&x.date&&x.date<=e1);
   const tk=tasks.filter(t=>!t.done&&t.due&&t.due<=addDays(today,7)).sort((a,b)=>a.due.localeCompare(b.due));
   const dt=d=>{ const g=laneTag(d); return `<span class="d"><b>${fmtD(d)}</b><i class="${g.c}">${g.t}</i></span>`; };
-  host.classList.toggle("norail",!soon.length&&!dlv.length&&!tk.length);
+  const evs=evComing(today,addDays(today,14));
+  host.classList.toggle("norail",!soon.length&&!dlv.length&&!tk.length&&!evs.length);
   const sec=(id,title,ls,row,hot,empty)=>{ if(!ls.length) return ""; const all=railOpen.has(id), show=all?ls:ls.slice(0,lim);
     return `<div class="rl-sec"><div class="rl-h">${title}<span class="n ${hot&&ls.length?"hot":""}">${ls.length}</span></div>${show.map(row).join("")}${ls.length>lim?`<button type="button" class="rl-more" data-rmore="${id}">${all?"たたむ":`ほか ${ls.length-lim}件を見る`}</button>`:""}</div>`; };
   el.innerHTML=
+    sec("e","予定（2週間）",evs,x=>{ const d0=x.date<today?today:x.date, sub=[x.who,evEnd(x)>x.date?`${fmtD(x.date)}〜${fmtD(evEnd(x))}`:""].filter(Boolean).join("　"); return `<button type="button" class="rl-row" data-rev="${esc(x.id)}">${dt(d0)}<span class="t">${esc(evLabel(x))}</span>${sub?`<span class="m">${esc(sub)}</span>`:""}</button>`; },false,"")+
     sec("o","遅れ・要確認の発注",soon,o=>{ const P=pjLabel(o); return `<button type="button" class="rl-row" data-rpj="${esc(pjKey(o))}">${dt(o.due)}<span class="t">${esc(o.item||"（品名なし）")}</span><span class="m">${esc(o.supplier||"")}　${esc(P.k||"")} ${esc(P.who||"")}</span></button>`; },true,"遅れ・要確認の発注はありません")+
     sec("p","今週の納品",dlv,x=>`<button type="button" class="rl-row" data-rpj="${esc(x.k)}">${dt(x.date)}<span class="t">${esc(x.L.who||"")}</span><span class="m">${esc(x.L.k||"番号未定")}　入荷 ${x.in}/${x.n}${x.late?`　遅延 ${x.late}`:""}</span></button>`,false,"今週の納品はありません")+
     sec("t","期限の近いタスク",tk,t=>`<button type="button" class="rl-row" data-rtk="1">${dt(t.due)}<span class="t">${esc(t.title||"")}</span><span class="m">${esc(taskWho(t)||"相手なし")}${t.assignee?`　担当：${esc(t.assignee)}`:""}</span></button>`,false,"1週間以内に期限のタスクはありません");
@@ -3351,6 +3440,7 @@ function renderRail(){
 $("#rail").addEventListener("click",e=>{
   const m=e.target.closest("[data-rmore]"); if(m){ const id=m.dataset.rmore; railOpen.has(id)?railOpen.delete(id):railOpen.add(id); renderRail(); return; }
   const p=e.target.closest("[data-rpj]"); if(p){ showGroup(p.dataset.rpj); return; }
+  const rv=e.target.closest("[data-rev]"); if(rv){ const x=events.find(z=>z.id===rv.dataset.rev); if(x) openEvent(x); return; }
   if(e.target.closest("[data-rtk]")) showView("memo");
 });
 listeners.push(()=>{ renderRail(); if(root.querySelector("#view-lane.active")) renderLane(); });
@@ -3381,24 +3471,24 @@ const WL_FOLD={ord:"#wlOrdBox",tk:"#wlTkBox"}; let wlFold={}; try{ wlFold=JSON.p
 function wlFoldApply(){ Object.keys(WL_FOLD).forEach(k=>{ const b=$(WL_FOLD[k]), on=!!wlFold[k]; b.classList.toggle("fold",on); const h=b.querySelector(".wl-h"), s=h.querySelector(".fd"); h.setAttribute("aria-expanded",String(!on)); if(s) s.textContent=on?"押すと開く ▼":"たたむ ▲"; }); }
 function wlFoldToggle(k){ if(!WL_FOLD[k]) return; wlFold[k]=!wlFold[k]; try{ localStorage.setItem("tsk-wall-fold",JSON.stringify(wlFold)); }catch(err){} wlFoldApply(); requestAnimationFrame(()=>{ wlFit(); mtPause=Date.now()+4000; }); }
 wlFoldApply();
-const WL_LISTS=[["#wlPj","#wlPjMore",0],["#wlOrd","#wlOrdMore",1],["#wlTk","#wlTkMore",1]];
+const WL_LISTS=[["#wlPj","#wlPjMore",0],["#wlOrd","#wlOrdMore",1],["#wlTk","#wlTkMore",1],["#wlEv","#wlEvMore",1,2]];   // 4つ目：行数を決め打ちにする欄（予定は2行。案内も短く）
 const wlShown={}; let wlRows=4;
 function wlSet(id,html){ if(wlShown[id]===html) return; const b=$(id), st=b.scrollTop; b.innerHTML=html; b.scrollTop=st; wlShown[id]=html; }   // 中身が同じなら描き直さない（送った位置を保つ）
-function wlHint(id,moreId){
+function wlHint(id,moreId,short){
   const box=$(id), more=$(moreId), items=[...box.children].filter(e=>!e.classList.contains("wl-empty"));
   if(!items.length||box.scrollHeight<=box.clientHeight+2){ more.hidden=true; more.textContent=""; box.classList.remove("more"); return; }
   const bottom=box.getBoundingClientRect().bottom, below=items.filter(e=>e.getBoundingClientRect().bottom>bottom+2).length;
   const end=box.scrollTop+box.clientHeight>=box.scrollHeight-2||!below;
   more.hidden=false; box.classList.toggle("more",!end);
-  more.textContent=end?"▲ いちばん上に戻る":`▼ 下にあと ${below}件 ― 指でなぞると続きが見られます`;
+  more.textContent=short?(end?"▲ 上に戻る":`▼ あと ${below}件`):end?"▲ いちばん上に戻る":`▼ 下にあと ${below}件 ― 指でなぞると続きが見られます`;
 }
 function wlFit(){
-  WL_LISTS.forEach(([id,moreId,side])=>{ const box=$(id), items=[...box.children].filter(e=>!e.classList.contains("wl-empty"));
+  WL_LISTS.forEach(([id,moreId,side,fix])=>{ const box=$(id), items=[...box.children].filter(e=>!e.classList.contains("wl-empty"));
     if(!box.offsetParent) return;   // たたんである・隠れている欄は測らない
-    if(side){ const n=wlRows; box.style.maxHeight=items.length>n?(items[n-1].getBoundingClientRect().bottom-items[0].getBoundingClientRect().top)+"px":""; }
-    wlHint(id,moreId); });
+    if(side){ const n=fix||wlRows; box.style.maxHeight=items.length>n?(items[n-1].getBoundingClientRect().bottom-items[0].getBoundingClientRect().top)+"px":""; }
+    wlHint(id,moreId,!!fix); });
 }
-WL_LISTS.forEach(([id,moreId])=>{ let tick=0; $(id).addEventListener("scroll",()=>{ if(tick) return; tick=requestAnimationFrame(()=>{ tick=0; wlHint(id,moreId); }); },{passive:true}); });
+WL_LISTS.forEach(([id,moreId,side,fix])=>{ let tick=0; $(id).addEventListener("scroll",()=>{ if(tick) return; tick=requestAnimationFrame(()=>{ tick=0; wlHint(id,moreId,!!fix); }); },{passive:true}); });
 function wlPage(id){ const b=$(id), end=b.scrollTop+b.clientHeight>=b.scrollHeight-2, R=b.getBoundingClientRect();
   const nx=[...b.children].find(e=>e.getBoundingClientRect().bottom>R.bottom+2);   // 下で切れている最初の行を、いちばん上に持ってくる（行の途中で切れないように）
   b.scrollTo({top:end||!nx?0:b.scrollTop+(nx.getBoundingClientRect().top-R.top),behavior:"smooth"}); }
@@ -3418,6 +3508,11 @@ function renderWall(){
   $("#wlPjN").textContent=pjs.length;
   wlSet("#wlPj",pjs.length?pjs.map(x=>{ const dl=x.isDlv&&x.date, bad=dl&&x.date<today;
     return `<button class="wl-row big ${bad?"late":""}" data-pj="${esc(x.k)}" type="button">${dl?`<span class="dt">${x.L.dm?`${+x.date.slice(5,7)}月<i>まで</i>`:`${fmtD(x.date)}<i>${wd(x.date)}</i>`}</span>${rm(x.date)}`:x.L.asap?`<span class="dt none asap">ASAP</span><span class="rm"></span>`:`<span class="dt none">納品日 未定</span><span class="rm"></span>`}<span class="tx"><b>${esc(x.L.who||"案件未設定")}</b><small>${x.L.pre?"【受注前】":""}${esc(String(x.L.spec||"").replace(/　×1$/,"").replace(/　×(\d+)$/,"　$1台"))}</small></span><span class="no">${esc(x.L.k||"")}${x.late?`<em>発注の遅れ ${x.late}</em>`:""}</span></button>`; }).join(""):`<div class="wl-empty"><i>✓</i>納品待ちの案件はありません</div>`);
+  // 左の上：書き込んだ予定（今日からのもの）。あるときだけ出す。2行ぶん見せて、残りは指で送る
+  const evs=evComing(today).slice(0,40);
+  $("#wlEvBox").hidden=!evs.length; $("#wlEvN").textContent=evs.length;
+  wlSet("#wlEv",evs.map(x=>{ const d0=x.date<today?today:x.date, end=evEnd(x);
+    return `<button class="wl-row ev" data-ev="${esc(x.id)}" type="button"><span class="dt">${fmtD(d0)}<i>${end>d0?`〜${fmtD(end)}`:wd(d0)}</i></span>${rm(d0)}<span class="tx"><b>${esc(evLabel(x))}</b></span>${x.who?`<span class="who">${esc(x.who)}</span>`:`<span class="no"></span>`}</button>`; }).join(""));
   // 右の上：発注の遅れ・タスクは「あるときだけ」出す。両方あるときは2件ずつ、片方だけなら4件まで
   wlRows=soon.length&&open.length?2:4;   // 右上の欄に一度に見せる行数。残りは指で送って見る
   $("#wlOrdBox").hidden=!soon.length; $("#wlOrdN").textContent=soon.length; $("#wlOrdN").classList.toggle("hot",lateN>0);
@@ -3535,6 +3630,7 @@ function buildWeekly(){
   const sec=(h,ls,fn,empty,max=14)=>{ if(!ls.length) return empty?[`○ ${h}`,`・${empty}`]:[]; const out=[`○ ${h}`,...ls.slice(0,max).map(fn)]; if(ls.length>max) out.push(`→ ほか ${ls.length-max}件（ボードで確認）`); return out; };
   const L=[
     ...sec(`今週の納品予定（${fmtD(today)}〜${fmtD(sun)}）`,thisW,pjL,"今週の納品予定はありません"),
+    ...sec(`今週の予定（${fmtD(today)}〜${fmtD(sun)}）`,evComing(today,sun),x=>`・${x.date<today?fmtDW(today):fmtDW(x.date)}${evEnd(x)>x.date?`〜${fmtD(evEnd(x))}`:""}　${evLabel(x)}${x.who?`（${x.who}）`:""}`),   // スケジュールに書き込んだ予定
     ...sec("納品日を過ぎている案件",over,pjL),
     ...sec("遅れている発注",late,oL,"遅れている発注はありません"),
     ...sec(`今週入荷予定の発注（${fmtD(sun)}まで）`,arrW,oL),
@@ -3678,6 +3774,9 @@ wall.addEventListener("click",e=>{
   if(t.id==="wlPjMore"){ wlPage("#wlPj"); return; }     // 下の行：1画面ぶん送る（いちばん下では上に戻る）
   if(t.id==="wlOrdMore"){ wlPage("#wlOrd"); return; }
   if(t.id==="wlTkMore"){ wlPage("#wlTk"); return; }
+  if(t.id==="wlEvMore"){ wlPage("#wlEv"); return; }
+  if(t.id==="wlEvCal"){ hideWall(); showView("cal"); return; }                       // 「予定」の見出し：ボードのスケジュール（カレンダー）を開く
+  if(t.dataset.ev){ const x=events.find(z=>z.id===t.dataset.ev); if(x&&canWrite) openEvent(x); return; }   // 予定の行：その予定を開く（閉じると掲示板に戻る）
   if(t.dataset.tk){ hideWall(); showView("memo"); return; }
   const k=t.dataset.pj||t.dataset.o; if(k){ hideWall(); showGroup(k); }
 });
@@ -3709,6 +3808,7 @@ $("#month").value=todayStr().slice(0,7); $("#m-date").value=todayStr(); onData()
       db.collection("projects").onSnapshot(s=>{ projects=s.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})); projectsReady=true; onData(); markReady(); },err=>console.error(err));
       db.collection("tasks").onSnapshot(s=>{ tasks=s.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})); onData(); },err=>console.error(err));
       db.collection("meetings").onSnapshot(s=>{ meetings=s.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})); onData(); },err=>console.error(err));
+      db.collection("events").onSnapshot(s=>{ events=s.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})); onData(); },err=>console.error(err));
       db.collection("settings").onSnapshot(s=>{ const d=s.docs.find(x=>x.exists&&x.id==="board"); settings=d?{...d.data()}:{}; onData(); },err=>console.error(err));
     } else { $("#headCount").textContent="共有なし（この端末のみ）"; ordersReady=projectsReady=true; markReady(); }
   }catch{ $("#headCount").textContent="共有なし（この端末のみ）"; ordersReady=projectsReady=true; markReady(); }
@@ -4640,7 +4740,7 @@ return api;
   function screenModels() {
     return '<div class="head first"><div class="appTitle">TSK 仕様書</div><div class="titleRow" style="justify-content:space-between"><h1 class="sub">機種を選ぶ</h1>' + stepHtml(1) + '</div></div>' + boardButton() + savedHtml() + sendHtml('_app') +
       (window.TSK_AI && !store.readOnly ? '<div class="sec">メール・見積書から作る</div><div class="list"><button type="button" class="saved" data-act="fromDoc"><span class="who"><b>PDF・写真・メールの文から下書きを作る</b><span>AIが読み取って、名前・番号・納品日・内容を入れます。作ったあとで直せます</span></span>' + CHEV + '</button></div>' : '') + '<div class="sec">新しく作る（機種を選ぶ）</div><div class="stack models" style="margin-top:12px">' + allModels().map(function (m) { return '<button type="button" class="big" data-act="model" data-id="' + m.id + '"><span>' + esc(m.name) + '</span>' + CHEV + '</button>'; }).join('') + '<button type="button" class="big work" data-act="workNew"><span>工事・修理<small>納入済みの機械の交換・修理</small></span>' + CHEV + '</button>' + '</div>' +
-      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/19 23:05<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
+      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/26 23:50<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
   }
   // 納品済みかどうかは、ボードの案件が持っている（仕様書側はそれを読むだけ）。空＝まだ。
   function dlvRO() { return store.readOnly || !board || (board.canWrite && !board.canWrite()); }   // 閲覧のみの人には、納品済みの操作を出さない
