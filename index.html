@@ -723,7 +723,7 @@
   // ---- 新しい版が公開されていたら、自分で読み込み直す ----
   // ホーム画面に置いたアプリは裏で開いたままになりやすく、古い版がいつまでも残る。開いた直後と、10分以上離れて戻ったときに確かめる。
   // 未送信の変更があるとき・入力中は読み込み直さない。同じ版への読み込み直しは1回だけ（繰り返さない）。
-  var VER = '11/26 23:50', hiddenAt = 0, lastCheck = 0;
+  var VER = '11/27 00:25', hiddenAt = 0, lastCheck = 0;
   function checkUpdate() {
     if (Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
     fetch('./index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -1479,7 +1479,7 @@ details.done[open]>summary::before{content:"▾"}
 .legend i.evdot{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .ag.evt{border:2px solid var(--ink)}
 .ag.evt .tag{flex:0 0 auto;background:var(--ink);color:var(--card);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:900}
-.ag.evt .who{flex:0 0 auto;border-radius:999px;background:var(--well);padding:2px 10px;font-size:13px;font-weight:900}
+.ag.evt .who{flex:0 1 auto;min-width:0;max-width:46%;border-radius:999px;background:var(--well);padding:2px 10px;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .evwho{display:flex;flex-wrap:wrap;gap:8px}
 .evwho .chip{min-height:48px;padding:8px 18px;font-size:17px}
@@ -1623,7 +1623,8 @@ details.done[open]>summary::before{content:"▾"}
 .wl-row.ev .dt{font-size:2.7vh}
 .wl-row.ev .dt i{font-size:1.75vh;margin-left:.25vw}
 .wl-row.ev .tx b{font-size:2.6vh}
-.wl-row.ev .who{font-size:2vh;font-weight:700;background:var(--well);border-radius:999px;padding:.2vh .9vw;white-space:nowrap}
+.wl-row.ev .who{font-size:2vh;font-weight:700;background:var(--well);border-radius:999px;padding:.2vh .9vw;white-space:nowrap;max-width:17vw;overflow:hidden;text-overflow:ellipsis}
+.wl-row.ev .who.many{font-size:1.7vh;padding:.3vh .6vw}   /* 3人以上のときは小さめにして、内容の欄を広く残す */
 .wl-col{min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:1.4vh 1.1vw 1.2vh}
 .wl-col[hidden]{display:none}
 .wl-side .wl-col{flex:0 0 auto}
@@ -2554,19 +2555,23 @@ const evItem=x=>`<button type="button" class="ag evt" data-eid="${esc(x.id)}"><s
 function openEvent(x,preDate){
   if(!canWrite){ toast("閲覧のみの権限です"); return; }
   const back=wallOn; if(back) hideWall();
-  let who=x?x.who||"":"";
+  // だれの予定：何人でも選べる。保存は「社長・将虎」のように「・」でつないだ文字（選んだ順ではなく、いつも同じ並び）。「全体」はみんなの意味なので、個人と一緒には選ばない
+  const had=String(x&&x.who||"").split(/[・、,，\s]+/).map(v=>v.trim()).filter(Boolean), other=had.filter(v=>!MATTERS.includes(v)); let who=new Set(had.filter(v=>MATTERS.includes(v)));
+  const ALL=MATTERS[MATTERS.length-1], whoStr=()=>[...MATTERS.filter(m=>who.has(m)),...other].join("・");
   openSheet(`<h2>${x?"予定を直す":"予定を書き込む"}</h2><div class="lead">スケジュールと掲示板に出ます。</div>
     <div class="f"><label for="evTitle">内容</label><input id="evTitle" maxlength="60" value="${esc(x?x.title||"":"")}" placeholder="例：来客（SPK 川井様）、出張、休み" autocomplete="off"></div>
     <div class="f2"><div class="f"><label for="evDate">日付</label><input id="evDate" type="date" value="${esc(x?x.date:(preDate||todayStr()))}"></div>
       <div class="f"><label for="evTime">時間（なくてもよい）</label><input id="evTime" type="time" value="${esc(x?x.time||"":"")}"></div></div>
     <div class="f"><label for="evEnd">終わりの日（何日か続くときだけ）</label><input id="evEnd" type="date" value="${esc(x&&x.end&&x.end>x.date?x.end:"")}"></div>
-    <div class="f"><label>だれの予定（なくてもよい）</label><div class="evwho">${MATTERS.map(m=>`<button type="button" class="chip" data-ew="${m}" aria-pressed="${who===m}">${m}</button>`).join("")}</div></div>
+    <div class="f"><label>だれの予定（何人でも選べます。なくてもよい）</label><div class="evwho">${MATTERS.map(m=>`<button type="button" class="chip" data-ew="${m}" aria-pressed="${who.has(m)}">${m}</button>`).join("")}</div></div>
     <div class="btns">${x?`<button class="b b-ghost" data-e="del">削除</button>`:`<button class="b b-ghost" data-e="cancel">やめる</button>`}<button class="b b-gold" data-e="save" style="flex:1">${x?"保存する":"書き込む"}</button></div>`);
   if(back) sheetBack=()=>showWall();
   if(!x) setTimeout(()=>{ const el=$("#evTitle"); if(el) el.focus(); },80);
   sheet.onkeydown=ev=>{ if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229&&ev.target.tagName==="INPUT"){ ev.preventDefault(); const sb=sheet.querySelector("[data-e=save]"); if(sb) sb.click(); } };
   sheet.onclick=async ev=>{
-    const w=ev.target.closest("[data-ew]"); if(w){ who=who===w.dataset.ew?"":w.dataset.ew; sheet.querySelectorAll("[data-ew]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.ew===who))); snd.tap(); return; }   // もう一度押すと外れる
+    const w=ev.target.closest("[data-ew]"); if(w){ const m=w.dataset.ew;   // 押すたびに 付く／外れる
+      if(who.has(m)) who.delete(m); else if(m===ALL) who=new Set([ALL]); else { who.delete(ALL); who.add(m); }
+      sheet.querySelectorAll("[data-ew]").forEach(c=>c.setAttribute("aria-pressed",String(who.has(c.dataset.ew)))); snd.tap(); return; }
     const b=ev.target.closest("button[data-e]"); if(!b) return;
     const done=()=>{ sheet.onclick=null; sheet.onkeydown=null; closeSheet(); };
     if(b.dataset.e==="cancel"){ done(); return; }
@@ -2575,7 +2580,7 @@ function openEvent(x,preDate){
     if(!title){ toast("内容を入れてください"); $("#evTitle").focus(); return; }
     if(!date){ toast("日付を入れてください"); $("#evDate").focus(); return; }
     if(end&&end<date){ toast("終わりの日は、日付より後の日にしてください"); $("#evEnd").focus(); return; }
-    const now=new Date().toISOString(), data={...(x?strip(x):{createdAt:now}),title,date,end:end&&end>date?end:"",time,who,updatedAt:now};
+    const now=new Date().toISOString(), data={...(x?strip(x):{createdAt:now}),title,date,end:end&&end>date?end:"",time,who:whoStr(),updatedAt:now};
     b.disabled=true;
     try{ await saveEvent(x?x.id:gid("e"),data); snd.ok(); toast(x?"直しました":"予定を書き込みました"); done(); }catch{ toast("保存できませんでした"); b.disabled=false; }
   };
@@ -3512,7 +3517,7 @@ function renderWall(){
   const evs=evComing(today).slice(0,40);
   $("#wlEvBox").hidden=!evs.length; $("#wlEvN").textContent=evs.length;
   wlSet("#wlEv",evs.map(x=>{ const d0=x.date<today?today:x.date, end=evEnd(x);
-    return `<button class="wl-row ev" data-ev="${esc(x.id)}" type="button"><span class="dt">${fmtD(d0)}<i>${end>d0?`〜${fmtD(end)}`:wd(d0)}</i></span>${rm(d0)}<span class="tx"><b>${esc(evLabel(x))}</b></span>${x.who?`<span class="who">${esc(x.who)}</span>`:`<span class="no"></span>`}</button>`; }).join(""));
+    return `<button class="wl-row ev" data-ev="${esc(x.id)}" type="button"><span class="dt">${fmtD(d0)}<i>${end>d0?`〜${fmtD(end)}`:wd(d0)}</i></span>${rm(d0)}<span class="tx"><b>${esc(evLabel(x))}</b></span>${x.who?`<span class="who ${String(x.who).split("・").length>2?"many":""}">${esc(x.who)}</span>`:`<span class="no"></span>`}</button>`; }).join(""));
   // 右の上：発注の遅れ・タスクは「あるときだけ」出す。両方あるときは2件ずつ、片方だけなら4件まで
   wlRows=soon.length&&open.length?2:4;   // 右上の欄に一度に見せる行数。残りは指で送って見る
   $("#wlOrdBox").hidden=!soon.length; $("#wlOrdN").textContent=soon.length; $("#wlOrdN").classList.toggle("hot",lateN>0);
@@ -4740,7 +4745,7 @@ return api;
   function screenModels() {
     return '<div class="head first"><div class="appTitle">TSK 仕様書</div><div class="titleRow" style="justify-content:space-between"><h1 class="sub">機種を選ぶ</h1>' + stepHtml(1) + '</div></div>' + boardButton() + savedHtml() + sendHtml('_app') +
       (window.TSK_AI && !store.readOnly ? '<div class="sec">メール・見積書から作る</div><div class="list"><button type="button" class="saved" data-act="fromDoc"><span class="who"><b>PDF・写真・メールの文から下書きを作る</b><span>AIが読み取って、名前・番号・納品日・内容を入れます。作ったあとで直せます</span></span>' + CHEV + '</button></div>' : '') + '<div class="sec">新しく作る（機種を選ぶ）</div><div class="stack models" style="margin-top:12px">' + allModels().map(function (m) { return '<button type="button" class="big" data-act="model" data-id="' + m.id + '"><span>' + esc(m.name) + '</span>' + CHEV + '</button>'; }).join('') + '<button type="button" class="big work" data-act="workNew"><span>工事・修理<small>納入済みの機械の交換・修理</small></span>' + CHEV + '</button>' + '</div>' +
-      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/26 23:50<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
+      (store.readOnly ? '' : '<div class="sec">マスター</div><div class="list"><button type="button" class="saved" data-act="toMaster"><span class="who"><b>機種・選択肢・金額を直す</b><span>金額を入れておくと、品を選んだときに自動で入ります</span></span>' + CHEV + '</button></div>') + '<div class="ver">版 11/27 00:25<button type="button" class="verUpd" data-upd="1">最新版に更新</button></div><div class="spacer"></div>';
   }
   // 納品済みかどうかは、ボードの案件が持っている（仕様書側はそれを読むだけ）。空＝まだ。
   function dlvRO() { return store.readOnly || !board || (board.canWrite && !board.canWrite()); }   // 閲覧のみの人には、納品済みの操作を出さない
